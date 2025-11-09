@@ -42,12 +42,22 @@ class LastArrival(Gate):
         Gate.__init__(self, "LA", ["A", "B"])
 
     def reset(self):
-        raise NotImplementedError
+        self.pulse_a_seen = False
+        self.pulse_b_seen = False
+        self.output_generated = False
 
     def execute(self, time, inputs):
         in0, in1 = inputs["A"], inputs["B"]
-        raise NotImplementedError
-        # return PULSE
+
+        if in0 == PULSE:
+            self.pulse_a_seen = True
+        if in1 == PULSE:
+            self.pulse_b_seen = True
+
+        if self.pulse_a_seen and self.pulse_b_seen and not self.output_generated:
+            self.output_generated = True
+            return PULSE
+
         return NO_PULSE
 
 
@@ -57,11 +67,15 @@ class FirstArrival(Gate):
         Gate.__init__(self, "FA", ["A", "B"])
 
     def reset(self):
-        raise NotImplementedError
+        self.output_generated = False
 
     def execute(self, time, inputs):
         in0, in1 = inputs["A"], inputs["B"]
-        raise NotImplementedError
+
+        if (in0 == PULSE or in1 == PULSE) and not self.output_generated:
+            self.output_generated = True
+            return PULSE
+
         return NO_PULSE
 
 
@@ -71,11 +85,24 @@ class Inhibition(Gate):
         Gate.__init__(self, "INH", ["A", "B"])
 
     def reset(self):
-        raise NotImplementedError
+        self.output_generated = False
 
     def execute(self, time, inputs):
         inA, inB = inputs["A"], inputs["B"]
-        raise NotImplementedError
+
+        if self.output_generated:
+            return NO_PULSE
+
+        if inB == PULSE:
+            self.output_generated = True
+            return NO_PULSE
+
+        if inA == PULSE:
+            self.output_generated = True
+            return PULSE
+
+       
+
         return NO_PULSE
 
 
@@ -86,14 +113,15 @@ class DigitalReadOutGate(Gate):
         self.has_pulse = False
 
     def reset(self):
-        raise NotImplementedError
+        self.has_pulse = False
 
     def delay(self):
         return 1e-10
 
     def execute(self, time, inputs):
         inp = inputs["A"]
-        raise NotImplementedError
+        if inp == PULSE:
+            self.has_pulse = True
         return NO_PULSE
 
 
@@ -105,14 +133,23 @@ class DelayGate(Gate):
         pass
 
     def reset(self):
-        raise NotImplementedError
+        self.input_pulse_time = None
+        self.output_generated = False
 
     def delay(self):
         return 1e-10
 
     def execute(self, time, inputs):
         inp = inputs["A"]
-        raise NotImplementedError
+
+        if inp == PULSE and self.input_pulse_time is None:
+            self.input_pulse_time = time
+
+        if self.input_pulse_time is not None and not self.output_generated:
+            if time >= self.input_pulse_time + self.delay_ns:
+                self.output_generated = True
+                return PULSE
+
         return NO_PULSE
 
 

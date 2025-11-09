@@ -27,24 +27,32 @@ def bin_to_delay(name,val,segments=10):
 def and_gate(circ,A,B):
     (Ap,An) = A
     (Bp,Bn) = B
-    Rp,Rn = None,None
-    raise NotImplementedError 
+    Rp = circ.add_gate(LastArrival())
+    Rn = circ.add_gate(FirstArrival())
+    circ.add_wire(Ap, Rp, "A")
+    circ.add_wire(Bp, Rp, "B")
+    circ.add_wire(An, Rn, "A")
+    circ.add_wire(Bn, Rn, "B")
     return (Rp,Rn)
     
 
 def or_gate(circ,A,B):
     (Ap,An) = A
     (Bp,Bn) = B
-    Rp,Rn = None,None
-    raise NotImplementedError 
+    Rp = circ.add_gate(FirstArrival())
+    Rn = circ.add_gate(LastArrival())
+    circ.add_wire(Ap, Rp, "A")
+    circ.add_wire(Bp, Rp, "B")
+    circ.add_wire(An, Rn, "A")
+    circ.add_wire(Bn, Rn, "B")
     return (Rp,Rn)
  
 
 
 def not_gate(circ,A):
     (Ap,An) = A
-    Rp,Rn = None,None
-    raise NotImplementedError 
+    Rp = An
+    Rn = Ap
     return (Rp,Rn)
 
 
@@ -107,5 +115,12 @@ def execute_logic_circuit(dro,circ,Xbin,Ybin,Zbin):
     print("expected: %d" % (1 if reference else 0))
 
 fr,circ = build_logic_circuit()
+print("Test 1: X=1, Y=0, Z=1")
 execute_logic_circuit(fr,circ,Xbin=1,Ybin=0,Zbin=1)
+print("\nTest 2: X=0, Y=0, Z=0")
+fr,circ = build_logic_circuit()
+execute_logic_circuit(fr,circ,Xbin=0,Ybin=0,Zbin=0)
+print("\nTest 3: X=1, Y=1, Z=1")
+fr,circ = build_logic_circuit()
+execute_logic_circuit(fr,circ,Xbin=1,Ybin=1,Zbin=1)
 

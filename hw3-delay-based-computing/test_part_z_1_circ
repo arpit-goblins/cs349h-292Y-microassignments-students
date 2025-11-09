@@ -1,0 +1,13 @@
+digraph {
+	"IN.X" [label="<IN.X> IN.X | <out> out" shape=record]
+	"IN.Y" [label="<IN.Y> IN.Y | <out> out" shape=record]
+	"IN.ref" [label="<IN.ref> IN.ref | <out> out" shape=record]
+	LA1 [label="{<A> A|<B> B} | <LA1> LA1 | <out> out" shape=record]
+	DEL2 [label="{<A> A} | <DEL2> DEL2 | <out> out" shape=record]
+	INH3 [label="{<A> A|<B> B} | <INH3> INH3 | <out> out" shape=record]
+	"IN.X" -> LA1 [headport=A tailport=out]
+	"IN.Y" -> LA1 [headport=B tailport=out]
+	LA1 -> INH3 [headport=A tailport=out]
+	"IN.ref" -> DEL2 [headport=A tailport=out]
+	DEL2 -> INH3 [headport=B tailport=out]
+}
